@@ -1,0 +1,51 @@
+{
+  "eos_id": "eos92sw",
+  "slug": "etoxpred",
+  "task": "Annotation",
+  "subtask": "Activity prediction",
+  "status": "partial",
+  "caveat": "A 0 means approved drug, not tested and found non-toxic. 725 of the 7,230 distinct SMILES carry both labels. The table includes the paper's test sets (KEGG-Drug and T3DB), so they cannot be used to evaluate this model, and the paper's metrics are not those of these weights.",
+  "licence_note": "The licence is that of the article (CC BY 4.0). The table itself is not part of the article: the authors published it in their GitHub repository (GPL-3.0) and the source lists on OSF, which states no licence. The structures and labels come from DrugBank, KEGG Drug, TOXNET and T3DB, which have their own terms. Licence values are copied from the October record and are under review.",
+  "label_origin": "membership",
+  "negatives": "borrowed",
+  "training_subset": "full",
+  "data_match": "exact",
+  "endpoints": [
+    {
+      "name": "tox_score",
+      "status": "extracted",
+      "file": "data/tox_score.csv",
+      "n_rows": 8947,
+      "n_positives": 4054,
+      "label_type": "binary",
+      "label_rule": "1 (toxic): listed in TOXNET (Hazardous Substances Data Bank) or T3DB; 0 (non-toxic): approved drug listed in DrugBank or KEGG Drug",
+      "n_excluded": 0,
+      "n_dropped": 568,
+      "n_unparseable_smiles": 1,
+      "source": "https://github.com/pulimeng/eToxPred/blob/deff5be7d5e9951dc0e82e0e63dafc89c74fe883/training_set.smi",
+      "source_key": "tab-separated, no header: column 1 is the SMILES, column 2 the compound ID, column 3 the label",
+      "dataset_url": "https://osf.io/m4ah5/",
+      "data_license": "CC-BY-4.0",
+      "data_license_source": "https://doi.org/10.1186/s40360-018-0282-6",
+      "data_license_basis": "paper-license",
+      "confidence": "high",
+      "evidence": "The checkpoint is identical to the one in the authors' etoxpred_best_model.tar.gz (SHA-256 of the unpacked file). It holds 550 trees grown without bootstrap, each on 8,947 rows (4,893 zeros and 4,054 ones). With fingerprints made as in the authors' training script (https://github.com/pulimeng/eToxPred/blob/8144743820a46905c839392b77fc3fa63157e31d/etoxpred_train.py) and RDKit 2021.09.2, these rows reproduce the class counts at all 779,156 nodes of the 550 trees; with one row removed, no tree of the 50 tested matches. The definition of the labels comes from the paper.",
+      "note": "Rows by source: 1,430 DrugBank (FDA-approved) and 3,463 KEGG Drug, labelled 0; 1,219 T3DB and 2,835 TOXNET, labelled 1. The paper trained on DrugBank and TOXNET only (1,515 and 3,035 compounds) and tested on the other two; the authors retrained the model in September 2020 on all four. The four lists on OSF have 9,515 compounds; the 568 that are missing here were removed by the authors, and RDKit cannot read 566 of them, for example nitro groups and quaternary ammoniums written without charges. 1,717 rows repeat an earlier SMILES, because a compound can be in several sources; the 725 SMILES with both labels take up 1,899 rows. One SMILES (PF6, row 5,143) cannot be read by RDKit 2024.09.6 but could be read by the versions of 2021 and 2022. The weights match fingerprints from RDKit 2021.09.2; for molecules with explicit hydrogens, as used here, RDKit 2022.03.5 (installed in the Dockerfile of this model) gives different ones."
+    },
+    {
+      "name": "sa_score",
+      "status": "unreleased",
+      "reason_code": "not_released",
+      "reason": "Synthetic accessibility score of Ertl and Schuffenhauer (2009), rescaled as exp(1 - SAscore), so a higher value means easier to synthesise. It uses how often each fragment appears in about 1 million PubChem molecules (934,046 in the paper). Only the table of fragment scores is public, not the list of molecules.",
+      "dataset_url": "https://doi.org/10.1186/1758-2946-1-8",
+      "evidence": "Formula: https://github.com/ersilia-os/eos92sw/blob/42c292f8908bd5d9240d68d41dab5257dd1aada3/model/framework/code/sascore.py. Origin and count of the molecules: https://doi.org/10.1186/1758-2946-1-8. The shipped fpscores.pkl.gz is identical to the one in RDKit (https://github.com/rdkit/rdkit/blob/4081cb51e5337230240fb9073b6ca4ef903f94a5/Contrib/SA_Score/fpscores.pkl.gz) and to the one in eos9ei3 (same Git blob hash).",
+      "confidence": "high",
+      "note": "No labels were used. The paper describes the original Pipeline Pilot version; this model uses the 2013 RDKit version of the table, with 705,292 fragments instead of the 605,864 in the paper, and no source was found that says it was counted on the same molecules."
+    }
+  ],
+  "migration": {
+    "from": "October 2026 collection record (README, manifest.csv and coverage.csv)",
+    "collected": "October 2026",
+    "converted": "2026-12-28"
+  }
+}
